@@ -1,3 +1,5 @@
+@import url('https://unpkg.com/leaflet/dist/leaflet.css');
+
 .App {
   text-align: left;
   background: linear-gradient(135deg, #0a0a0a, #1a1a1a);

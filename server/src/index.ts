@@ -12,43 +12,78 @@ const server = createServer(app);
 
 app.use(cors());
 
-const io = new Server(server, { cors: { origin: "*" } });
+const io = new Server(server, {
+  cors: { origin: "*" }
+});
 
-const connectedClients = { mobile: 0, tablet: 0, web: 0, test: 0 };
+const connectedClients = {
+  mobile: 0,
+  tablet: 0,
+  web: 0,
+  test: 0
+};
 
 io.on("connection", socket => {
+  console.log("Client connected");
+
+  // Send initial state
   socket.emit("incident-update", incidentState);
+
+  // Send initial metrics (FIXED)
+  socket.emit("metrics-update", {
+    connectedDevices: connectedClients,
+    serverUptime: process.uptime(),
+    activeIncidents: incidentState.responders.filter(r => r.status !== "idle").length,
+    resolvedIncidents: incidentState.responders.filter(r => r.status === "idle").length,
+    lastUpdate: Date.now()
+  });
 
   socket.on("register-client", (type: ClientType) => {
     connectedClients[type]++;
     socket.data.clientType = type;
+
+    // Update metrics when a client connects
+    io.emit("metrics-update", {
+      connectedDevices: connectedClients,
+      serverUptime: process.uptime(),
+      activeIncidents: incidentState.responders.filter(r => r.status !== "idle").length,
+      resolvedIncidents: incidentState.responders.filter(r => r.status === "idle").length,
+      lastUpdate: Date.now()
+    });
   });
 
   socket.on("disconnect", () => {
-    if (socket.data.clientType) connectedClients[socket.data.clientType]--;
+    if (socket.data.clientType) {
+      connectedClients[socket.data.clientType]--;
+    }
+
+    // Update metrics when a client disconnects
+    io.emit("metrics-update", {
+      connectedDevices: connectedClients,
+      serverUptime: process.uptime(),
+      activeIncidents: incidentState.responders.filter(r => r.status !== "idle").length,
+      resolvedIncidents: incidentState.responders.filter(r => r.status === "idle").length,
+      lastUpdate: Date.now()
+    });
   });
 
   registerActionEvents(io, socket);
 });
 
+// Simulation loop (1 FPS)
 setInterval(() => {
   runSimulation();
+
   io.emit("incident-update", incidentState);
+
+  io.emit("metrics-update", {
+    connectedDevices: connectedClients,
+    serverUptime: process.uptime(),
+    activeIncidents: incidentState.responders.filter(r => r.status !== "idle").length,
+    resolvedIncidents: incidentState.responders.filter(r => r.status === "idle").length,
+    lastUpdate: Date.now()
+  });
 }, 1000);
-
-// /* Simulation Loop (1 FPS) */
-// setInterval(() => {
-//   runSimulation();
-
-//   // TEMP DEBUG (remove later)
-//   console.log(
-//     "SIM TICK:",
-//     incidentState.responders[0].x.toFixed(2),
-//     incidentState.responders[0].y.toFixed(2)
-//   );
-
-//   io.emit('incident-update', incidentState);
-// }, 1000);
 
 server.listen(3001, () => {
   console.log("🚨 Emergency Response Server running on port 3001");
