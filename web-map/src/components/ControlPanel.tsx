@@ -1,3 +1,4 @@
+// src/components/ControlPanel.tsx
 import React, { useState } from 'react';
 import './ControlPanel.css';
 import { TrafficAlert, EnvironmentUpdate } from '../types/web';
@@ -7,7 +8,7 @@ interface ControlPanelProps {
   onAlertCreate: (alert: Omit<TrafficAlert, 'id' | 'timestamp'>) => void;
   onEnvironmentUpdate: (update: EnvironmentUpdate) => void;
   currentSpeedLimit: number;
-  activeAlerts: TrafficAlert[];
+  activeAlerts?: TrafficAlert[]; // ✅ optional, default handled
 }
 
 const SPEED_LIMITS = [25, 35, 45, 55, 65, 75, 85];
@@ -24,9 +25,8 @@ export default function ControlPanel({
   onAlertCreate,
   onEnvironmentUpdate,
   currentSpeedLimit,
-  activeAlerts
+  activeAlerts = [] // ✅ default empty array to avoid undefined
 }: ControlPanelProps) {
-
   const [newAlert, setNewAlert] = useState({
     type: 'construction' as TrafficAlert['type'],
     coordinates: [-84.3880, 33.7490] as [number, number],
@@ -51,7 +51,6 @@ export default function ControlPanel({
 
     onAlertCreate(newAlert);
 
-    // Reset message and randomize coordinates slightly
     setNewAlert({
       ...newAlert,
       message: '',
@@ -65,7 +64,6 @@ export default function ControlPanel({
   const handleWeatherChange = (condition: string) => {
     setWeatherCondition(condition);
 
-    // Adjust speed limits based on weather
     let weatherSpeedLimit = currentSpeedLimit;
     if (condition === 'rain' || condition === 'snow') {
       weatherSpeedLimit = Math.max(25, currentSpeedLimit - 15);

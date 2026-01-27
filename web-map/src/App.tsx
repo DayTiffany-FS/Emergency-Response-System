@@ -1,21 +1,20 @@
 import React from 'react';
 import './App.css';
-import { useTrafficControl } from './hooks/useTrafficControl';
 import ControlPanel from './components/ControlPanel';
 import AdminDashboard from './components/AdminDashboard';
 import UnitList from './components/UnitList'; // New list component
+import { useEmergencyDashboard } from './hooks/useEmergencyDashboard'; // your web hook
 
 function App() {
   const {
     connected,
-    vehicles,
-    systemMetrics,
-    speedZones,
-    alerts,
+    units,
+    incidents,
+    metrics,
     updateEnvironment,
-    createAlert,
-    updateSpeedLimit
-  } = useTrafficControl();
+    assignUnit,
+    resolveIncident
+  } = useEmergencyDashboard();
 
   return (
     <div className="App">
@@ -30,22 +29,21 @@ function App() {
         <div className="main-grid">
           {/* Unit list replaces the map */}
           <div className="map-section">
-            <UnitList units={vehicles} />
+            <UnitList units={units} />
           </div>
 
           <div className="control-section">
             <ControlPanel
-              currentSpeedLimit={55}
-              activeAlerts={alerts}
-              onSpeedLimitChange={updateSpeedLimit}
-              onAlertCreate={createAlert}
+              activeIncidents={incidents}
               onEnvironmentUpdate={updateEnvironment}
+              onAssignUnit={assignUnit}
+              onResolveIncident={resolveIncident}
             />
           </div>
         </div>
 
         <div className="admin-section">
-          <AdminDashboard metrics={systemMetrics} connectionStatus={connected} />
+          <AdminDashboard metrics={metrics} connectionStatus={connected} />
         </div>
       </main>
 
