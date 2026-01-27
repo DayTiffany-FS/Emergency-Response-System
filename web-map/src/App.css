@@ -1,0 +1,141 @@
+.App {
+  text-align: left;
+  background: linear-gradient(135deg, #0a0a0a, #1a1a1a);
+  color: white;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-header {
+  background: linear-gradient(90deg, #2a2a2a, #3a3a3a);
+  padding: 20px;
+  border-bottom: 3px solid #333;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+.app-header h1 {
+  margin: 0;
+  color: #00FF88;
+  font-size: 28px;
+  font-weight: bold;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.header-info {
+  color: #888;
+  font-size: 14px;
+  margin-top: 5px;
+}
+
+.app-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 2vw, 20px);
+  padding: clamp(10px, 2vw, 20px);
+}
+
+.main-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: clamp(10px, 2vw, 20px);
+  height: calc(100vh - 200px);
+  min-height: 500px;
+}
+
+.map-section {
+  overflow: auto;
+  background-color: #1a1a1a;
+  padding: 10px;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+}
+
+.control-section {
+  overflow-y: auto;
+}
+
+.admin-section {
+  margin-top: 20px;
+}
+
+/* Footer */
+.app-footer {
+  background-color: #2a2a2a;
+  border-top: 1px solid #333;
+  padding: 15px 20px;
+}
+
+.footer-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #888;
+  font-size: 12px;
+}
+
+/* --- Unit List Styling --- */
+.unit-list {
+  width: 100%;
+}
+
+.unit-list h2 {
+  margin-bottom: 10px;
+  color: #00ff88;
+}
+
+.unit-list table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.unit-list th,
+.unit-list td {
+  border: 1px solid #333;
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.unit-list th {
+  background-color: #2a2a2a;
+  color: #00ff88;
+  font-weight: bold;
+}
+
+.unit-list tr:nth-child(even) {
+  background-color: #111;
+}
+
+.unit-list tr:hover {
+  background-color: #222;
+}
+
+/* Fluid Responsive Design */
+@media (max-width: 900px) {
+  .main-grid {
+    grid-template-columns: 1fr;
+    height: auto;
+    gap: clamp(8px, 1.5vw, 15px);
+  }
+
+  .control-section {
+    overflow-y: visible;
+  }
+
+  .app-header h1 {
+    font-size: clamp(20px, 4vw, 28px);
+  }
+}
+
+@media (max-width: 600px) {
+  .footer-content {
+    flex-direction: column;
+    gap: 5px;
+    text-align: center;
+  }
+
+  .header-info {
+    font-size: clamp(12px, 2.5vw, 14px);
+  }
+}
