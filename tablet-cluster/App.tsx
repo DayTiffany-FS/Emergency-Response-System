@@ -1,10 +1,9 @@
-// App.tsx
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, View, ScrollView, Dimensions } from 'react-native';
+import { StyleSheet, View, ScrollView, Dimensions, Text } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 
-// Hook (ONLY ONE)
-import { useEmergencyDashboardConnection } from './src/hooks/useEmergencyDashboardConnection';
+// Updated hook
+import { useEmergencyDashboard } from './src/hooks/useEmergencyDashboardConnection';
 
 // Components
 import IncidentHeader from './src/components/IncidentHeader';
@@ -19,17 +18,20 @@ const { width } = Dimensions.get('window');
 const isLandscape = width > 900;
 
 export default function App() {
+  // Use the correct hook
   const {
     connected,
-    lastUpdate,
-    incidents,
     units,
-    sendAction,
-  } = useEmergencyDashboardConnection();
+    incidents,
+    metrics,
+    assignUnit,
+    resolveIncident,
+    updateEnvironment,
+  } = useEmergencyDashboard();
 
   const [filteredIncidents, setFilteredIncidents] = useState(incidents);
 
-  // Keep filtered list in sync
+  // Keep filtered list in sync with updates
   useEffect(() => {
     setFilteredIncidents(incidents);
   }, [incidents]);
@@ -41,13 +43,12 @@ export default function App() {
       {/* HEADER */}
       <IncidentHeader
         connected={connected}
-        lastUpdate={lastUpdate}
+        lastUpdate={metrics.lastUpdate}
         activeIncidents={incidents.length}
       />
 
       {/* DASHBOARD */}
       <ScrollView contentContainerStyle={styles.dashboard}>
-
         <IncidentFilterPanel
           incidents={incidents}
           onFilterChange={setFilteredIncidents}
@@ -58,27 +59,14 @@ export default function App() {
           <OperationsPanel incidents={filteredIncidents} units={units} />
         </View>
 
-        {/* ACTIONS → now talk to server */}
+        {/* ACTIONS → now call correct functions from the hook */}
         <ActionPanel
           incidents={filteredIncidents}
           units={units}
-          onDispatchUnit={(incidentId, unitId) =>
-            sendAction({
-              type: 'dispatchUnit',
-              payload: { incidentId, unitId }
-            })
-          }
-          onResolveIncident={(incidentId) =>
-            sendAction({
-              type: 'resolveIncident',
-              payload: { incidentId }
-            })
-          }
+          onDispatchUnit={(incidentId, unitId) => assignUnit(unitId, incidentId)}
+          onResolveIncident={(incidentId) => resolveIncident(incidentId)}
           onAddNote={(incidentId, note) =>
-            sendAction({
-              type: 'addNote',
-              payload: { incidentId, note }
-            })
+            updateEnvironment({ notes: [{ incidentId, note }] })
           }
         />
 
@@ -86,7 +74,6 @@ export default function App() {
           <ResourcePanel units={units} />
           <WarningPanel incidents={filteredIncidents} units={units} />
         </View>
-
       </ScrollView>
     </View>
   );

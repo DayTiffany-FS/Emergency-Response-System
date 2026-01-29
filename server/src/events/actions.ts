@@ -3,11 +3,13 @@ import { ActionInput } from "../../../shared-types";
 import { incidentState } from "../state";
 
 export function registerActionEvents(io: Server, socket: Socket) {
+
   socket.on("action-input", (action: ActionInput) => {
+
     switch (action.type) {
       case "moveResponder": {
         const { id, x, y } = action.payload;
-        const r = incidentState.responders.find((r) => r.id === id);
+        const r = incidentState.responders.find(r => r.id === id);
         if (r) {
           r.x = x;
           r.y = y;
@@ -18,7 +20,7 @@ export function registerActionEvents(io: Server, socket: Socket) {
 
       case "assignResponder": {
         const { id } = action.payload;
-        const r = incidentState.responders.find((r) => r.id === id);
+        const r = incidentState.responders.find(r => r.id === id);
         if (r) r.status = "enroute";
         break;
       }
@@ -38,9 +40,15 @@ export function registerActionEvents(io: Server, socket: Socket) {
         incidentState.status.severity = action.payload;
         break;
       }
+
+      default:
+        console.warn("Unknown action type:", action.type);
     }
 
+    // ✅ ALWAYS update timestamp
     incidentState.timestamp = Date.now();
+
+    // ✅ ALWAYS broadcast updated state
     io.emit("incident-update", incidentState);
   });
 }

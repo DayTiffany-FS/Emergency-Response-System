@@ -3,8 +3,9 @@ import io, { Socket } from 'socket.io-client';
 import { Incident, Unit, EnvironmentUpdate } from '../../shared-types/emergencyDashboard';
 import { SystemMetrics, UnitPosition, IncidentMarker } from '../types/web';
 
-// 🔧 Replace with your server URL
-const SERVER_URL = 'http://192.168.1.5:3001';
+const SERVER_URL = 'http://192.168.1.23:3001';
+
+const FALLBACK_COORDS: [number, number] = [33.7490, -84.3880]; // Atlanta
 
 export function useEmergencyDashboard() {
   const socketRef = useRef<Socket | null>(null);
@@ -41,51 +42,54 @@ export function useEmergencyDashboard() {
 
     socket.on('connect_error', err => {
       console.error('Connection error:', err);
+      setConnected(false);
     });
 
     // =========================
-    // Unit updates
+    // Unit updates (SAFE)
     // =========================
     socket.on('unit-update', (unit: Unit) => {
+      const safeCoordinates =
+        Array.isArray(unit.coordinates) && unit.coordinates.length === 2
+          ? unit.coordinates
+          : FALLBACK_COORDS;
+
+      const updated: UnitPosition = {
+        id: unit.id,
+        coordinates: safeCoordinates,
+        status: unit.status ?? 'offline',
+        type: unit.type ?? 'unknown',
+        lastUpdate: Date.now(),
+      };
+
       setUnits(prev => {
         const index = prev.findIndex(u => u.id === unit.id);
-
-        const updated: UnitPosition = {
-          id: unit.id,
-          coordinates: unit.coordinates,
-          status: unit.status,
-          type: unit.type,
-          lastUpdate: Date.now(),
-        };
-
-        if (index === -1) {
-          return [...prev, updated];
-        }
-
+        if (index === -1) return [...prev, updated];
         return prev.map((u, i) => (i === index ? updated : u));
       });
     });
 
     // =========================
-    // Incident updates
+    // Incident updates (SAFE)
     // =========================
     socket.on('incident-update', (incident: Incident) => {
+      const safeCoordinates =
+        Array.isArray(incident.coordinates) && incident.coordinates.length === 2
+          ? incident.coordinates
+          : FALLBACK_COORDS;
+
+      const updated: IncidentMarker = {
+        id: incident.id,
+        coordinates: safeCoordinates,
+        type: incident.type ?? 'unknown',
+        priority: incident.priority ?? 'medium',
+        status: incident.status ?? 'pending',
+        reportedAt: incident.reportedAt ?? Date.now(),
+      };
+
       setIncidents(prev => {
         const index = prev.findIndex(i => i.id === incident.id);
-
-        const updated: IncidentMarker = {
-          id: incident.id,
-          coordinates: incident.coordinates,
-          type: incident.type,
-          priority: incident.priority,
-          status: incident.status,
-          reportedAt: incident.reportedAt,
-        };
-
-        if (index === -1) {
-          return [...prev, updated];
-        }
-
+        if (index === -1) return [...prev, updated];
         return prev.map((i, idx) => (idx === index ? updated : i));
       });
     });
@@ -94,7 +98,10 @@ export function useEmergencyDashboard() {
     // Metrics updates
     // =========================
     socket.on('metrics-update', (data: SystemMetrics) => {
-      setMetrics(data);
+      setMetrics({
+        ...data,
+        lastUpdate: data.lastUpdate ?? Date.now(),
+      });
     });
 
     return () => {

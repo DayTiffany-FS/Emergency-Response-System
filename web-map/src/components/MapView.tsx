@@ -1,8 +1,7 @@
-import React, { useEffect } from 'react';
-import { MapContainer, TileLayer, Marker, Popup, CircleMarker, useMap } from 'react-leaflet';
+import React from 'react';
+import { MapContainer, TileLayer, Marker, Popup, CircleMarker } from 'react-leaflet';
 import L from 'leaflet';
 import { UnitPosition, IncidentMarker } from '../types/web';
-
 import 'leaflet/dist/leaflet.css';
 
 // Fix default marker icons
@@ -20,7 +19,7 @@ interface MapViewProps {
 }
 
 export default function MapView({ units, incidents, assignUnit }: MapViewProps) {
-  const center: [number, number] = [33.7490, -84.3880]; // Atlanta default
+  const center: [number, number] = [33.7490, -84.3880]; // default Atlanta
 
   return (
     <MapContainer center={center} zoom={12} style={{ height: '100%', width: '100%' }}>
@@ -30,44 +29,57 @@ export default function MapView({ units, incidents, assignUnit }: MapViewProps) 
       />
 
       {/* Incident Markers */}
-      {incidents.map(incident => (
-        <Marker key={incident.id} position={[incident.coordinates[1], incident.coordinates[0]]}>
-          <Popup>
-            <div>
-              <strong>{incident.type.toUpperCase()}</strong><br />
-              Priority: {incident.priority}<br />
-              Status: {incident.status}<br />
-              <button
-                onClick={() => {
-                  const availableUnit = units.find(u => u.status === 'available');
-                  if (availableUnit) assignUnit(availableUnit.id, incident.id);
-                  else alert('No available units!');
-                }}
-              >
-                Assign Nearest Unit
-              </button>
-            </div>
-          </Popup>
-        </Marker>
-      ))}
+      {incidents.map(incident =>
+        Array.isArray(incident.coordinates) && incident.coordinates.length === 2 ? (
+          <Marker
+            key={incident.id}
+            position={[
+              incident.coordinates[0] ?? center[0],
+              incident.coordinates[1] ?? center[1],
+            ]}
+          >
+            <Popup>
+              <div>
+                <strong>{(incident.type ?? 'UNKNOWN').toUpperCase()}</strong><br />
+                Priority: {incident.priority ?? 'N/A'}<br />
+                Status: {incident.status ?? 'N/A'}<br />
+                <button
+                  onClick={() => {
+                    const availableUnit = units.find(u => u.status === 'available');
+                    if (availableUnit) assignUnit(availableUnit.id, incident.id);
+                    else alert('No available units!');
+                  }}
+                >
+                  Assign Nearest Unit
+                </button>
+              </div>
+            </Popup>
+          </Marker>
+        ) : null
+      )}
 
       {/* Unit Markers */}
-      {units.map(unit => (
-        <CircleMarker
-          key={unit.id}
-          center={[unit.coordinates[1], unit.coordinates[0]]}
-          radius={8}
-          color={unit.status === 'available' ? 'green' : unit.status === 'deployed' ? 'orange' : 'red'}
-        >
-          <Popup>
-            <div>
-              <strong>{unit.type.toUpperCase()}</strong><br />
-              Status: {unit.status}<br />
-              Last Update: {new Date(unit.lastUpdate).toLocaleTimeString()}
-            </div>
-          </Popup>
-        </CircleMarker>
-      ))}
+      {units.map(unit =>
+        Array.isArray(unit.coordinates) && unit.coordinates.length === 2 ? (
+          <CircleMarker
+            key={unit.id}
+            center={[
+              unit.coordinates[0] ?? center[0],
+              unit.coordinates[1] ?? center[1],
+            ]}
+            radius={8}
+            color={unit.status === 'available' ? 'green' : unit.status === 'deployed' ? 'orange' : 'red'}
+          >
+            <Popup>
+              <div>
+                <strong>{(unit.type ?? 'UNKNOWN').toUpperCase()}</strong><br />
+                Status: {unit.status ?? 'N/A'}<br />
+                Last Update: {unit.lastUpdate ? new Date(unit.lastUpdate).toLocaleTimeString() : 'N/A'}
+              </div>
+            </Popup>
+          </CircleMarker>
+        ) : null
+      )}
     </MapContainer>
   );
 }

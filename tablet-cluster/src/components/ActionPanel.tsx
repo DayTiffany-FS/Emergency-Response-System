@@ -11,36 +11,55 @@ interface ActionPanelProps {
   onAddNote: (incidentId: string, note: string) => void;
 }
 
-export default function ActionPanel({ incidents, units, onDispatchUnit, onResolveIncident, onAddNote }: ActionPanelProps) {
+export default function ActionPanel({
+  incidents,
+  units,
+  onDispatchUnit,
+  onResolveIncident,
+  onAddNote,
+}: ActionPanelProps) {
   return (
     <View style={styles.container}>
-      {incidents.map(incident => (
-        <View key={incident.id} style={styles.incidentRow}>
-          <Text style={styles.incidentLabel}>{incident.type.toUpperCase()} - {incident.location}</Text>
-          <View style={styles.buttonRow}>
-            <TouchableOpacity
-              style={[styles.button, { backgroundColor: '#00FF88' }]}
-              onPress={() => units[0] && onDispatchUnit(incident.id, units[0].id)}
-            >
-              <Text style={styles.buttonText}>DISPATCH</Text>
-            </TouchableOpacity>
+      {incidents.map(incident => {
+        // Safely fallback values
+        const typeLabel = (incident.type ?? 'UNKNOWN').toUpperCase();
+        const locationLabel = incident.location ?? 'N/A';
+        const incidentId = incident.id ?? 'unknown-id';
 
-            <TouchableOpacity
-              style={[styles.button, { backgroundColor: '#FFD700' }]}
-              onPress={() => onAddNote(incident.id, 'Checked on-site')}
-            >
-              <Text style={styles.buttonText}>ADD NOTE</Text>
-            </TouchableOpacity>
+        return (
+          <View key={incidentId} style={styles.incidentRow}>
+            <Text style={styles.incidentLabel}>
+              {typeLabel} - {locationLabel}
+            </Text>
+            <View style={styles.buttonRow}>
+              <TouchableOpacity
+                style={[styles.button, { backgroundColor: '#00FF88' }]}
+                onPress={() => {
+                  const availableUnit = units.find(u => u.id && u.status === 'available');
+                  if (availableUnit) onDispatchUnit(incidentId, availableUnit.id);
+                  else alert('No available units!');
+                }}
+              >
+                <Text style={styles.buttonText}>DISPATCH</Text>
+              </TouchableOpacity>
 
-            <TouchableOpacity
-              style={[styles.button, { backgroundColor: '#FF4444' }]}
-              onPress={() => onResolveIncident(incident.id)}
-            >
-              <Text style={styles.buttonText}>RESOLVE</Text>
-            </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.button, { backgroundColor: '#FFD700' }]}
+                onPress={() => onAddNote(incidentId, 'Checked on-site')}
+              >
+                <Text style={styles.buttonText}>ADD NOTE</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.button, { backgroundColor: '#FF4444' }]}
+                onPress={() => onResolveIncident(incidentId)}
+              >
+                <Text style={styles.buttonText}>RESOLVE</Text>
+              </TouchableOpacity>
+            </View>
           </View>
-        </View>
-      ))}
+        );
+      })}
     </View>
   );
 }
