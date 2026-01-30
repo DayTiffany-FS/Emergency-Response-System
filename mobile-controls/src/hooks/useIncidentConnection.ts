@@ -5,7 +5,7 @@ import { IncidentState, ActionInput, ClientType } from '../../shared-types';
 import { IncidentConnection } from '../types';
 
 // Replace with your actual server IP
-const SERVER_URL = 'http://192.168.1.23:3001';
+const SERVER_URL = 'http://192.168.1.5:3001';
 
 export function useIncidentConnection(): IncidentConnection {
   const [socket, setSocket] = useState<Socket | null>(null);

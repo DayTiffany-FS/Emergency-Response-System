@@ -3,7 +3,7 @@ import io, { Socket } from 'socket.io-client';
 import { Incident, Unit, EnvironmentUpdate } from '../../shared-types/emergencyDashboard';
 import { SystemMetrics, UnitPosition, IncidentMarker } from '../types/web';
 
-const SERVER_URL = 'http://192.168.1.23:3001';
+const SERVER_URL = 'http://192.168.1.5:3001';
 
 const FALLBACK_COORDS: [number, number] = [33.7490, -84.3880]; // Atlanta
 
